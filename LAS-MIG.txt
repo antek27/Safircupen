@@ -15,7 +15,7 @@ INSTALLERA PÅ IPHONE
 3. Starta Safircupen från ikonen. Den öppnas i helskärm utan Safari-fält och fungerar även utan internet efter första besöket.
 
 UPPDATERA SPELET SENARE
-Ladda upp nya filer med samma namn. Ändra versionen på första raden i sw.js (safircupen-v2 > safircupen-v3) så att telefonen hämtar den nya versionen.
+Ladda upp nya filer med samma namn. Ändra versionen på första raden i sw.js (safircupen-v4 > safircupen-v5) så att telefonen hämtar den nya versionen.
 
 
 ONLINE-LÄGET

@@ -43,6 +43,7 @@ h1{font:400 clamp(15px,4vw,24px) Michroma,system-ui,sans-serif;color:var(--gold)
 .side small{opacity:.75;font-size:11px;display:block}
 .side.att{border-color:var(--gold);background:#d4a72c22}
 #score{font:400 clamp(20px,6vw,36px) Michroma,system-ui,sans-serif;color:var(--gold2);white-space:nowrap}
+@media(max-aspect-ratio:1/1){#sb{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:4px;gap:2px}.side{padding:6px 7px 6px 6px;gap:6px}.side.r{padding:6px 6px 6px 7px}.side img{height:clamp(30px,9vw,44px)}#score{font-size:clamp(17px,5.2vw,26px)}.side b{font-size:clamp(9px,2.7vw,12px);line-height:1.35}}
 #board{position:relative;width:100%;aspect-ratio:1280/722;border-radius:10px;overflow:hidden;border:2px solid var(--gold);user-select:none;box-shadow:0 0 0 1px #0008,0 10px 40px #000c,0 0 60px #1d6bff33}
 #board>svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .pile{position:absolute;display:grid;place-items:center}
@@ -94,7 +95,11 @@ body.home #home{display:block}body.home #app{display:none}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 .dl{min-height:26px;font-size:12px;line-height:1.5;color:var(--gold2)}
 /* mynt */
-#coin{width:110px;height:110px;border-radius:50%;margin:10px auto;border:6px solid #fff8;display:grid;place-items:center;font:400 13px Michroma,system-ui,sans-serif;transition:transform .1s}
+#coinw{width:120px;height:120px;margin:40px auto 10px;perspective:600px;will-change:transform}
+#coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+#coin .cf{position:absolute;inset:0;border-radius:50%;border:6px solid #fff8;display:grid;place-items:center;font:400 14px Michroma,system-ui,sans-serif;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 4px #0002,0 6px 14px #0006}
+#coin .cf.y{background:radial-gradient(circle at 35% 30%,#ffe37a,#f5c518 60%,#c9990f);color:#3a2a00}
+#coin .cf.r{background:radial-gradient(circle at 35% 30%,#ff7a7a,#d62828 60%,#8f1212);color:#fff;transform:rotateY(180deg)}
 /* chanskort */
 .cc{width:230px;min-height:330px;border-radius:14px;border:4px solid var(--gold);padding:14px 12px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;margin:6px auto;box-shadow:0 6px 18px #0008}
 .cc.A{background:linear-gradient(160deg,#1f49c4,#0a1838)}
@@ -258,10 +263,16 @@ async function roll(t,type,title,nocard,isGoal){
  $('#dl').textContent=isGoal?(isGoal(fin)?'Mål!':'Inget mål'):lab;log(`${T[t].name} slog ${fin}`);await sleep(1700);close();return{face:fin}}
 /* ---------- mynt ---------- */
 async function spin(title,sub,force){
- open(`<h3>${title}</h3><div id="coin">?</div><div class="dl" id="dl">${sub||''}</div>`);
- const c=$('#coin');const res=force===undefined?(rnd()<.5?0:1):force;let d=80;
- for(let i=0;i<15;i++){const y=i%2===0;c.style.background=y?'#f5c518':'#d62828';c.textContent=y?'GULT':'RÖTT';c.style.transform=`scaleX(${i%3===0?.2:1})`;await sleep(d);d*=1.13}
- c.style.transform='scaleX(1)';c.style.background=res?'#d62828':'#f5c518';c.textContent=res?'RÖTT':'GULT';$('#dl').textContent=res?'Rött!':'Gult!';await sleep(1300);close();return res}
+ open(`<h3>${title}</h3><div id="coinw"><div id="coin"><div class="cf y">GULT</div><div class="cf r">RÖTT</div></div></div><div class="dl" id="dl">${sub||''}</div>`);
+ const c=$('#coin'),w=$('#coinw');const res=force===undefined?(rnd()<.5?0:1):force;
+ const dur=2300*TS,end=360*5+(res?180:0);
+ if(c.animate){
+  w.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-42px) scale(1.2)',offset:.42},{transform:'translateY(0) scale(1)'}],{duration:dur,easing:'cubic-bezier(.3,.1,.5,1)',fill:'forwards'});
+  const an=c.animate([{transform:'rotateY(0deg)'},{transform:`rotateY(${end}deg)`}],{duration:dur,easing:'cubic-bezier(.18,.7,.25,1)',fill:'forwards'});
+  await an.finished.catch(()=>{});
+ }else{c.style.transform=`rotateY(${end}deg)`;await sleep(900)}
+ c.style.transform=`rotateY(${end}deg)`;
+ $('#dl').textContent=res?'Rött!':'Gult!';await sleep(1300);close();return res}
 async function toss(title){ // P1 väljer sida, returnerar vinnande lag
  const other=1-P1;let c;
  open(`<h3>${title}</h3><p><b>${T[P1].name}</b> väljer sida${mode!=='ai'?' (spelare 1)':''}. ${mode!=='ai'?'Spelare 2 får den andra sidan.':''}</p>`);
@@ -300,13 +311,14 @@ async function shot(att,label,so){
  cells[sp].insertAdjacentHTML('beforeend',IC.ball);cells[kp].insertAdjacentHTML('beforeend',`<span class="kb">MV</span>`);
  if(sp===kp)cells[sp].classList.add('two');
  const g=sp!==kp;if(g)p.goals=(p.goals||0)+1;else{const kp2=T[k].pl.find(x=>x.pos==='MV');kp2.saves=(kp2.saves||0)+1}$('#st').textContent=g?'MÅL!':'RÄDDAT!';log(`${label}: ${g?'mål':'räddat'} (${p.name})`);await sleep(2300);close();return g}
-async function setPiece(t,title){
+async function setPiece(t,title,taker){
  let mid=false;const c=cap[t];const gf=f=>f==='star'||f==='target'||(mid&&(f==='3'||f==='4'));
  if(c&&c.type==='MID'&&!c.used){const y=human(t)?await askBox(`${T[t].name}: använd mittfältskaptenens förmåga? Även 3 och 4 ger mål (en gång).`,t):rnd()<.5;if(y){c.used=true;mid=true;sbDraw(-1);log('Mittfältskaptenens förmåga användes')}}
  const r=await roll(t,'A',title+(mid?' – 3, 4, stjärna och pricktavla ger mål':' – stjärna eller pricktavla ger mål'),true,gf);
  const g=gf(r.face);
+ if(g&&taker){taker.goals=(taker.goals||0)+1;log(`${taker.name} gjorde mål på frispark`)}
  if(!g)await banner('Missar!',1100);return g}
-async function freekick(t){await banner(`Frispark till ${T[t].name}!`,1300);return setPiece(t,'slår frisparken')}
+async function freekick(t){const taker=T[t].pl.find(x=>x.name===CAPS[t].MID)||T[t].pl.find(x=>x.lvl===2);await banner(`Frispark till ${T[t].name}!`,1300);return setPiece(t,`${taker.name} slår frisparken`,taker)}
 async function shootout(){
  wasSO=true;await banner('Straffläggning avgör!',1800);const first=await toss('Straffläggning: slantsingling om vem som börjar');
  const n=[0,0],sc=[0,0];
