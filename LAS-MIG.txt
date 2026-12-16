@@ -1,0 +1,22 @@
+SAFIRCUPEN SOM APP (webbapp)
+
+Filer: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
+Alla filer ska ligga i samma mapp, direkt på webbplatsens rot (inte i en undermapp i zip-filen).
+
+LÄGG UPP PÅ GITHUB PAGES (gratis)
+1. Skapa ett konto på github.com och välj "New repository". Namn t.ex. safircupen, välj Public.
+2. Klicka "uploading an existing file", dra in ALLA filerna (packa upp zip-filen först) och tryck "Commit changes".
+3. Gå till Settings > Pages. Välj Source: "Deploy from a branch", Branch: main, mapp: / (root). Spara.
+4. Efter någon minut visas adressen: https://DITTNAMN.github.io/safircupen/
+
+INSTALLERA PÅ IPHONE
+1. Öppna adressen i Safari (måste vara Safari).
+2. Tryck på Dela-ikonen > "Lägg till på hemskärmen" > Lägg till.
+3. Starta Safircupen från ikonen. Den öppnas i helskärm utan Safari-fält och fungerar även utan internet efter första besöket.
+
+UPPDATERA SPELET SENARE
+Ladda upp nya filer med samma namn. Ändra versionen på första raden i sw.js (safircupen-v2 > safircupen-v3) så att telefonen hämtar den nya versionen.
+
+
+ONLINE-LÄGET
+Kräver internet hos båda spelarna. Spelet använder den öppna anslutningstjänsten PeerJS (laddas från cdn.jsdelivr.net) för att para ihop enheterna med lösenordet, därefter går spelet direkt mellan telefonerna. På vissa mobilnät (t.ex. strikta operatörsnät eller företagsnät) går det inte att koppla ihop direkt. Prova då wifi på en av enheterna.
