@@ -68,7 +68,7 @@ button.ghost{background:#0000;color:var(--gold);border:2px solid var(--gold);pad
 #ov2{position:fixed;inset:0;background:#050a1ed9;display:none;align-items:center;justify-content:center;z-index:90;padding:12px}
 #home{position:fixed;inset:0;z-index:80;display:none;background:#020b24;overflow:hidden;--ih:max(100vh,56.25vw)}
 #home::before{content:"";position:absolute;inset:0;background:var(--hbg) center/cover no-repeat}
-body.home #home{display:block}body.home #app{display:none}
+body.home #home{display:block}#home .cpr{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:10px;letter-spacing:.5px;color:#fff;opacity:.7;text-shadow:0 1px 3px #000;pointer-events:none}body.home #app{display:none}
 #home nav{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ih)*.685 - (var(--ih) - 100vh)/2 + 26px);width:min(560px,90vw);display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #home nav button{margin:0;width:100%;padding:14px 8px;font-size:12px;letter-spacing:.5px;background:#05123acc;color:var(--white);border:2px solid var(--gold);border-radius:12px;backdrop-filter:blur(3px)}
 #home nav button:hover{background:#d4a72c44}
@@ -152,7 +152,7 @@ body.home #home{display:block}body.home #app{display:none}
 </div></div>
 <div id="logw"><div id="log"></div></div>
 </div>
-<div id="home"><nav><button class="go" id="hStart">Starta spel</button><button id="hRules">Spelregler</button><button id="hSet">Inställningar</button><button id="hInfo">Information</button></nav></div>
+<div id="home"><nav><button class="go" id="hStart">Starta spel</button><button id="hRules">Spelregler</button><button id="hSet">Inställningar</button><button id="hInfo">Information</button></nav><div class="cpr">© 2026 Anton E · Alla rättigheter förbehållna</div></div>
 <div id="ov"><div id="ovbox"></div></div>
 <div id="ov2"><div id="ov2box"></div></div>
 <div id="mbd"></div>
@@ -402,7 +402,7 @@ $('#menuBtn').onclick=()=>menu(!drawer.classList.contains('on'));$('#dClose').on
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ov2.classList.contains('on'))ov2.classList.remove('on');else menu(false)}});
 function panel(h){box2.innerHTML=h+'<div class="btns"><button id="p2c">Stäng</button></div>';ov2.classList.add('on');$('#p2c').onclick=()=>ov2.classList.remove('on')}
 $('#miRules').onclick=()=>{menu(false);panel(`<h2>Spelregler</h2>${RULES}`)};
-const infoPanel=()=>panel(`<img src="${D.slogo}" style="max-width:100%;height:120px;object-fit:contain" alt=""><h2>Information</h2><p>Grundare: Anton</p>`);
+const infoPanel=()=>panel(`<img src="${D.slogo}" style="max-width:100%;height:120px;object-fit:contain" alt=""><h2>Information</h2><p>Grundare: Anton</p><p style="font-size:11px;opacity:.75;line-height:1.5">© 2026 Anton E. Safircupen och spelets regler, design och spelarkort är skyddade av upphovsrätt. Alla rättigheter förbehållna.</p>`);
 $('#miInfo').onclick=()=>{menu(false);infoPanel()};
 const SET={names:true};try{if(JSON.parse(localStorage.getItem('safircupen')||'{}').names===false)SET.names=false}catch(e){}
 const applySet=()=>$('#board').classList.toggle('nonames',!SET.names);applySet();
